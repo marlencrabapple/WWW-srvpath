@@ -28,7 +28,7 @@
    "prereqs" : {
       "configure" : {
          "requires" : {
-            "Module::Build" : "0.4005"
+            "Module::Build::Tiny" : "0.035"
          }
       },
       "develop" : {
@@ -67,11 +67,9 @@
             "Net::SSLeay" : "0",
             "Object::Pad" : "0",
             "Path::Try" : "0.01_03",
-            "Plack::App::Directory" : "0",
             "Plack::Builder" : "0",
             "Plack::MIME" : "0",
             "Plack::Runner" : "0",
-            "Server::Starter" : "0",
             "Starlet" : "0",
             "Syntax::Keyword::Dynamically" : "0",
             "TOML::Tiny" : "0",

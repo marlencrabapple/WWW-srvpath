@@ -1030,6 +1030,17 @@ DISTRIBUTIONS
       File::Spec 0
       FindBin 0
       perl 5.008001
+  File-ConfigDir-Plack-0.002
+    pathname: R/RE/REHSACK/File-ConfigDir-Plack-0.002.tar.gz
+    provides:
+      File::ConfigDir::Plack 0.002
+    requirements:
+      ExtUtils::MakeMaker 0
+      File::Basename 0
+      File::ConfigDir 0.009
+      File::Path 2.00
+      File::Spec 0
+      perl 5.008001
   File-HomeDir-1.006
     pathname: R/RE/REHSACK/File-HomeDir-1.006.tar.gz
     provides:

@@ -184,6 +184,10 @@ method default_middleware {
     ) if scalar $self->userdb->@*;
 }
 
+# method distname : common {
+
+# }
+
 __END__
 
 =encoding utf-8

@@ -37,7 +37,6 @@ requires 'File::HomeDir';
 requires 'File::ConfigDir';
 requires 'IO::Socket::SSL';
 requires 'Net::SSLeay';
-requires 'Plack::App::Directory';
 requires 'Plack::Builder';
 requires 'Plack::MIME';
 requires 'Plack::Runner';
@@ -48,7 +47,6 @@ requires 'JSON::MaybeXS';
 requires 'Time::Moment';
 requires 'Time::Piece';
 requires 'Starlet';
-requires 'Server::Starter';
 
 on 'test' => sub {
     requires 'Test::More', '0.98';
