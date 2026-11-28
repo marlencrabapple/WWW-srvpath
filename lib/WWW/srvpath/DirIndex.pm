@@ -46,11 +46,10 @@ method serve_path( $env, $path //= $root ) {
 
     # dmsg $path;
 
-    # return $self->render_403
-    #   unless $root->realpath->subsumes( $path->realpath );
+    return $self->render_403
+      unless $root->realpath->subsumes( $path->realpath );
 
     if ( !$path->is_dir ) {
-
         return WWW::srvpath::Static::File->new( file => $path, mount => $path )
           ->to_res($req);
     }

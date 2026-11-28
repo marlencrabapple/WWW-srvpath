@@ -31,7 +31,7 @@ our @EXPORT = @EXPORT_OK;
 
 # field $tx   : reader = Text::Xslate->new( path => './view' );
 method tx {
-    state $tx //= Text::Xslate->new( path => './view' );
+    state $tx //= Text::Xslate->new( path => './share/view' );
 
     # dmsg builtin::refaddr($tx);
     $tx;

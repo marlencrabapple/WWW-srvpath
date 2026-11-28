@@ -8,7 +8,7 @@ class WWW::srvpath : does(WWW::srvpath::Config) : does(WWW::srvpath::User) :
 use utf8;
 use v5.40;
 
-our $VERSION = "0.01_04";
+our $VERSION = "0.01_05";
 
 use builtin;
 
