@@ -16,28 +16,37 @@ use Plack::Response;
 
 use subs 'serve_path';
 
-field $root  : param : reader //= undef;
-field $file  : param : reader;
-field $mount : param : reader //= $file->basename;
-
-ADJUST {
-    # $mount //= $file->absolute( $root->absolute );
-    dmsg $self
-}
+field $root  : param : reader //= './';
+field $file  : param : reader = undef;
+field $mount : param : reader;
 
 ADJUST : params (%param) {
     $self->adjust_params(
-        [ \$file, \$root ],
+        [ \$file, \$root, \$mount ],
         \%param,
         cb => sub ($val) {
             path($val)->absolute if $val;
         }
     );
+
+    # $mount //= $file ? $file->absolute( $root->absolute ) : $root;
+    dmsg $self
 };
 
 method to_res ($req) {
     my $res = $req->new_response;
-    if ( $req->path_info eq $mount ) {
+
+    dmsg( $req->path_info, $mount, $root, $file->relative($root),
+        $file->absolute );
+
+    return $self->render_403 if $file->is_dir;
+
+    if (
+        $req->path_info eq (
+            $mount ? $mount : $root ? $file->relative($root) : $file->absolute
+        )
+      )
+    {
 
         if ( $self->root ) {
             return $self->render_403
@@ -57,13 +66,19 @@ method to_res ($req) {
     }
 }
 
+*serve_path = *to_res;
+
+# method call {
+
+# }
+
 # *serve_path = *to_res;
 
-method to_app {
-    sub ($env) {
-        $self->to_res( Plack::Request->new($env) );
-    }
-}
+# method to_app {
+#     sub ($env) {
+#         $self->to_res( Plack::Request->new($env) );
+#     }
+# }
 
 # method  : common ($path, $root = './', %param) {
 #     my $self = $class->new( root => $root, file => $path );

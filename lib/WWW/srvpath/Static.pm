@@ -14,3 +14,13 @@ Plack::MIME->set_fallback( sub { ( by_suffix $_[0] )[0] } );
 method mime_type : common ($ext) {
     Plack::MIME->mime_type($ext);
 }
+
+method serve_path;
+
+# method call;
+
+method to_app(%opt) {
+    sub($env) {
+        $self->serve_path( Plack::Request->new($env), %opt );
+    }
+}

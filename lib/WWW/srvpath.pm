@@ -35,8 +35,6 @@ field $builder    : reader = Plack::Builder->new;
 ADJUST : params (:$user = undef, :$pwhash = undef, %param) {
     $param = \%param;
 
-    dmsg $param;
-
     if ( all { $_ } ( $user, $pwhash ) ) {
         $self->add_user( $user, $pwhash );
     }
@@ -64,17 +62,19 @@ method to_psgi {
 *to_app = \&to_psgi;
 
 ADJUST : params (
-  : $autoindex //= 1,
-  : $path  //= './',
-  : $root //= $path,
-  : $mount //= '/',
+  : $index = undef,
+  : $autoindex = builtin::true,
+  : $path  //= undef,
+  : $root //= './',
+  : $mount //=  undef,
   : $cgi   //= builtin::false,
   %param
   ) {
-    $path = path( $path // $root );
+    $path = path( $path // $root )->absolute;
+    $root = path($root)->absolute;
+    $mount //= $path ? $path->absolute($root) : $root;
 
     if ( $path->is_dir ) {
-        dmsg $path, $root;
         if ($autoindex) {
             $app = WWW::srvpath::DirIndex->new(
                 root   => $root,
@@ -83,9 +83,11 @@ ADJUST : params (
             );
         }
         else {
-            $app = Plack::App::File->new(
-                file  => $path,
+            $app = WWW::srvpath::Static::File->new(
+                file => $path,
+
                 mount => $mount,
+                root  => $root,
             );
         }
     }
@@ -93,8 +95,8 @@ ADJUST : params (
         $app =
           CGI::Emulate::PSGI->handler( CGI::Compile->compile( $path, $path ) );
     }
-    else {
-        $app = Plack::App::File->new( file => $path );
+    elsif ( $path->is_file ) {
+        $app = WWW::srvpath::Static::File->new( file => $path );
     }
 
     $builder->mount( $app->mount => $app->to_app );
@@ -120,18 +122,11 @@ ADJUST : params (
     );
 
     $builder->mount(
-        '/s/bulma.min.css' => Plack::App::File->new(
-            file => './inc/bulma/css/bulma.min.css'
-        )->to_app
-    );
-
-    $builder->mount(
         '/favicon.ico' =>
           Plack::App::File->new( file => './share/static/favicon.ico' )->to_app
     );
 
     $self->default_middleware;
-
   };
 
 ADJUST : params (:$middleware //= []) {

@@ -64,13 +64,20 @@ method GetOptionsFromArray : common {
 }
 
 method configure : common ( $argv //= \@ARGV ) {
-    my %cliopt = ( index => true, reset_config => false );
+    my %cliopt = ( index => false, autoindex => true, reset_config => false );
 
     const my %pos_dest => ( 0 => 'root', 1 => 'mount' );
 
     $class->GetOptionsFromArray(
-        $argv, \%cliopt,
-        'index|dirindex|autoindex!',
+        $argv,
+        \%cliopt,
+        'autoindex|dir-listing|list-files!',
+        'index|index-files:s' => sub ( $opt, $val ) {
+            $cliopt{ $$opt{name} } //= [];
+            push $cliopt{ $$opt{name} }->@*, $val;
+        },
+        'no-index|noindex' =>
+          sub ( $opt, $val ) { $cliopt{ $$opt{name} } = false },
 
         # 'port:i',
         'ssl|tls|x509:s',    # = server, client, mutual (default: server)
