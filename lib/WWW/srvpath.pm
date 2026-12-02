@@ -70,16 +70,19 @@ ADJUST : params (
   : $cgi   //= builtin::false,
   %param
   ) {
+    $param = \%param;
+
     $path = path( $path // $root )->absolute;
     $root = path($root)->absolute;
-    $mount //= $path ? $path->absolute($root) : $root;
+
 
     if ( $path->is_dir ) {
         if ($autoindex) {
             $app = WWW::srvpath::DirIndex->new(
                 root   => $root,
                 mount  => $mount,
-                config => $self->config
+                config => $self->config,
+                show_up => $param{show_up}
             );
         }
         else {
@@ -96,9 +99,10 @@ ADJUST : params (
           CGI::Emulate::PSGI->handler( CGI::Compile->compile( $path, $path ) );
     }
     elsif ( $path->is_file ) {
+        $mount //= $path ? $path->absolute($root) : $root;
         $app = WWW::srvpath::Static::File->new( file => $path );
     }
-
+dmsg $app;
     $builder->mount( $app->mount => $app->to_app );
 
     if ($run_config) {
@@ -115,15 +119,20 @@ ADJUST : params (
                 $res->finalize;
             }
         );
+
     }
+    my $d = $self->distdir;
+
+    dmsg $d;
 
     $builder->mount(
-        '/s' => Plack::App::File->new( root => './share/static' )->to_app
+        '/s' =>
+          Plack::App::File->new( root => $self->distdir . '/static' )->to_app
     );
 
     $builder->mount(
-        '/favicon.ico' =>
-          Plack::App::File->new( file => './share/static/favicon.ico' )->to_app
+        '/favicon.ico' => Plack::App::File->new(
+            file => $self->distdir . '/static/favicon.ico' )->to_app
     );
 
     $self->default_middleware;

@@ -68,6 +68,8 @@ method configure : common ( $argv //= \@ARGV ) {
 
     const my %pos_dest => ( 0 => 'root', 1 => 'mount' );
 
+    const my $negopt => sub ( $opt, $val ) { dmsg $opt, $val; $cliopt{( $$opt{name} =~ s/^no-//r) } = false };
+
     $class->GetOptionsFromArray(
         $argv,
         \%cliopt,
@@ -76,8 +78,9 @@ method configure : common ( $argv //= \@ARGV ) {
             $cliopt{ $$opt{name} } //= [];
             push $cliopt{ $$opt{name} }->@*, $val;
         },
-        'no-index|noindex' =>
-          sub ( $opt, $val ) { $cliopt{ $$opt{name} } = false },
+        'no-index|noindex' => $negopt,
+                  'show-up|show-parent|traversable=i',
+          'no-show-up|no-show-parent|no-traversable|not-traversable' => $negopt,
 
         # 'port:i',
         'ssl|tls|x509:s',    # = server, client, mutual (default: server)

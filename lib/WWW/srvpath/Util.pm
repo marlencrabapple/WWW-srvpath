@@ -17,6 +17,9 @@ use Net::Domain 'hostfqdn';
 use List::Util 'none';
 use Text::Xslate;
 use TOML::Tiny;
+use File::ShareDir;
+use JSON::MaybeXS;
+
 use Exporter;
 use parent 'Exporter';
 
@@ -29,23 +32,26 @@ our @EXPORT_OK =
   qw'tx path2uri epoch file_unique uri_escape uri_unescape uri_escape_utf8 escape_html path_uri_encode';
 our @EXPORT = @EXPORT_OK;
 
-# field $tx   : reader = Text::Xslate->new( path => './view' );
-method tx {
-    state $tx //= Text::Xslate->new(
-        path => File::ShareDir::dist_dir('WWW-srvpath') . '/view' );
+field $distdir : reader;
 
-    # dmsg builtin::refaddr($tx);
+ADJUST {
+    $distdir =
+      $ENV{SRVDIR_SHAREDIR} // $self->dev_mode
+      ? './share'
+      : File::ShareDir::dist_dir('WWW-srvpath')
+};
+
+method tx {
+    dmsg $distdir;
+    state $tx //= Text::Xslate->new( path => "$distdir/view" );
     $tx;
 }
 
-# field $json : reader = JSON::MaybeXS->new;
 method json (%opt) {
-
-    # dmsg( ( callstack() )[0], $self );
     state $json //= JSON::MaybeXS->new(%opt);
     $json;
-
 }
+
 ADJUST {
     $self->json->pretty(1) if $self->debug;
     $self->json->utf8(1)   if $self->config->{charset} =~ /^utf-?8$/i;

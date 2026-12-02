@@ -11,16 +11,22 @@ no warnings 'experimental::signature_named_parameters';
 
 use re 'strict';
 
+use builtin;
 use meta;
 use PadWalker qw'peek_my var_name';
 use IO::Handle::Common;
 use Const::Fast;
+use List::Util 'any';
 
 use parent 'Exporter';
 
 use vars qw'@EXPORT @EXPORT_OK';
 
-# use Path::Try::Base qw($undef);
+const our $DEV_MODE => $ENV{PLACK_ENV} && $ENV{PLACK_ENV} eq 'development'
+  ? builtin::true
+  : builtin::false;
+
+const our $DEBUG_MODE => $ENV{SRVPATH_DEBUG};
 
 @EXPORT    = qw(sigil ARRAY array refstr dmsg fatal callctx);
 @EXPORT_OK = @EXPORT;
@@ -28,7 +34,9 @@ use vars qw'@EXPORT @EXPORT_OK';
 our @EXPORT_SUB    = @EXPORT_OK;
 our @EXPORT_COMMON = qw'';
 
-field $debug : reader = $ENV{DEBUG} || 1;
+field $debug_mode : param : accessor = $DEBUG_MODE;
+field $dev_mode   : accessor = $DEV_MODE;
+field $debug      : reader   = $DEBUG_MODE || 1;
 
 APPLY($class_mop) {
     __PACKAGE__->apply($class_mop)
@@ -83,6 +91,8 @@ sub ARRAY (@in) {
 }
 
 *array = \&ARRAY;
+
+
 
 sub refstr ($ref) {
     reftype($ref) // '';

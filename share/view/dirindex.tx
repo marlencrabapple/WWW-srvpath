@@ -4,7 +4,7 @@
 
   <div class="section">
     <h1 class="title is-3">
-      Index of <: $path :>
+      Index of <: $mount :>/<: $pathrel :>
     </h1>
     <!-- Main container -->
     <nav class="level hero box is-light">
@@ -66,15 +66,19 @@
           <span class="has-text-weight-bold cell has-text-right">Last Modified</span>
         </li>
 
-        :for $file -> $file {
+        : for $file -> $file {
 
         <li class="grid is-col-min-4 on-hover">
 
           <span class="cell is-col-span-5">
             <span class="px-1 pr-2">
-              <input type="checkbox"></input> </span> <a href="<: $file.uri :>">
-              <: $file.name :>
-            </a>
+              <input type="checkbox"></input> </span>
+              
+              
+              <a href="<: $file.uri :>">
+                <: $file.name :>
+              </a>
+    
           </span>
           <span class="cell is-col-span-1">
             <: $file.size :>
