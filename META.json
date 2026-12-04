@@ -4,13 +4,13 @@
       "Ian Bradley <crabapp@hikki.tech>"
    ],
    "dynamic_config" : 0,
-   "generated_by" : "Minilla/v3.1.29, CPAN::Meta::Converter version 2.150013",
+   "generated_by" : "Minilla/v3.3.2",
    "license" : [
       "perl_5"
    ],
    "meta-spec" : {
       "url" : "http://search.cpan.org/perldoc?CPAN::Meta::Spec",
-      "version" : 2
+      "version" : "2"
    },
    "name" : "WWW-srvpath",
    "no_index" : {
@@ -97,7 +97,7 @@
          "web" : "https://github.com/marlencrabapple/WWW-srvpath"
       }
    },
-   "version" : "0.01_05",
+   "version" : "0.01_06",
    "x_authority" : "cpan:CRABAPP",
    "x_contributors" : [
       "Ian P Bradley <ian.bradley@studiocrabapple.com>"

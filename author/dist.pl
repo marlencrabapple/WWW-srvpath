@@ -7,7 +7,8 @@ use re 'strict';
 
 use Path::Tiny;
 use Const::Fast;
-use TOML::Tiny qw'from_toml to_toml';
+use JSON::MaybeXS;
+use TOML::Tiny;
 use CPAN::Mini::Inject;
 use IPC::Nosh;
 use Syntax::Keyword::Defer;
@@ -16,7 +17,8 @@ use IO::Handle::Common;
 use Getopt::Long
   qw(GetOptionsFromArray :config no_ignore_case auto_abbrev passthrough bundling long_prefix_pattern=--?);
 
-const our $toml => TOML::Tiny->new;
+const our $toml => TOML::Tiny->new( strict => 1 );
+const our $json => JSON::MaybeXS->new( utf8 => 1 );
 
 our $verbose = $ENV{VERBOSE} // 9;
 our $debug   = $ENV{DEBUG}   // 0;
@@ -90,8 +92,10 @@ sub make_dist( $dist, %opt ) {
         mvdir( $bindir, $tmp );
 
     }
+    dmsg $dist;
 
-    const my $archive_re => qr/^Wrote (($dist)-(.+?)(?:-(TRIAL))?\.tar\.gz)$/;
+    const our $distptn =>
+      qr/^(([a-z0-9_]+-?)+-([0-9_\.]+)(?:-([a-z0-9_]+))?\.tar\.gz)$/i;
 
     my $run = run(
         [qw'minil dist'],
@@ -104,9 +108,23 @@ sub make_dist( $dist, %opt ) {
             }
 
             # TODO: Add functionality to remove callback when no longer needed
-            ( $archive, undef, $version, $has_suffix ) =
-              ( $line =~ $archive_re )
-              unless $archive && $version;
+            # ( $archive, undef, $version, $has_suffix ) =
+            #   ( $line =~ $archive_re )
+            #   unless $archive && $version;
+
+            try {
+                my $res = $json->decode($line);
+
+                dmsg $res;
+                ( $archive, undef, $version, $has_suffix ) =
+                ( $$res{dist} =~ $distptn )
+                  unless $archive && $version;
+
+            }
+            catch ($e) {
+                fatal $e;
+                dmsg $line;
+            }
         },
         err       => sub ( $line, @ ) { say STDERR $line if $verbose },
         autochomp => 1
@@ -122,6 +140,8 @@ sub make_dist( $dist, %opt ) {
         . " exited with non-zero status: "
           . $run->status )
       if $run->status != 0;
+
+    dmsg( $archive, $version, $has_suffix );
 
     fatal "Could not parse archive name from '"
       . ( join " ", $run->cmd->@* )
